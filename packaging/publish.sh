@@ -31,7 +31,7 @@ if gh release view "$tag" --json isDraft > /dev/null 2>&1; then
 else
     gh release create "$tag" "dist/$run" "dist/$deb" --target "$GITHUB_SHA" --draft \
         --title "Image-JPEG $version" \
-        --notes 'Sample provider for the Image v1 ABI. Both installers place sample-image-jpeg.so in /System/Resources/DataTypes/Images. Only synthetic sample data is supported.'
+        --notes '8-bit Huffman JPEG, progressive scans and EXIF orientation. Both installers place sample-image-jpeg.so in /System/Resources/DataTypes/Images.'
 fi
 verify draft
 gh release edit "$tag" --draft=false --latest

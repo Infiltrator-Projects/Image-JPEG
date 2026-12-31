@@ -1,30 +1,34 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Image-JPEG
 
-This InfiltratorOS starter demonstrates the **Image v1** ABI for a future JPEG provider. It exports `infiltratr_image_provider_v1` from `build/sample-image-jpeg.so`. The calling program selects the provider and supplies the input bytes.
+Standalone JPEG decoder for the InfiltratorOS [Image v1 ABI](https://github.com/Infiltrator-Projects/Libraries/blob/6c8afb0a16d3aa74ee05d486f06afc63dd8b8ecf/docs/Provider-ABIs-v1.md). The module implements the decoder directly in C++20. It has no external library imports and uses the amd64 Linux kernel's anonymous memory mappings for storage.
 
-**Sample only.** Real JPEG files are unsupported. This module advertises no filename extensions.
+## Try it
 
-## Try the sample
+Install either [release package](https://github.com/Infiltrator-Projects/Image-JPEG/releases/latest), then open [coast.jpg](tests/coast.jpg) or another JPEG file with [Image Viewer](https://github.com/Infiltrator-Projects/Image-Viewer/releases/latest).
 
-Run `make check` on Linux with GNU Make, binutils, coreutils, a C11 compiler and a C++20 compiler. The module has no runtime library dependencies. The C test program loads it and checks the returned function table.
+```sh
+/Programs/image-viewer tests/coast.jpg
+```
 
-The sample record consists of the ASCII string `sample-image-jpeg`, one line feed and two data bytes. The bytes give the grey levels of two neighbouring pixels. The test uses bytes `20 e0` in hexadecimal. Opening a ninth simultaneous reader returns `INFILTRATR_FILE_LIMIT`. Closing a reader frees its slot. Unimplemented optional functions are null.
+The viewer's sample buttons still send the original two-pixel records. Use **Open** or a file argument to test a full image.
 
-## Install the sample
+## Decoding
 
-Choose either release asset. Both install one file at `/System/Resources/DataTypes/Images/sample-image-jpeg.so`. The Debian package manager tracks the module under `infiltrator-image-jpeg`. Removing it leaves other providers in place.
+The decoder reads 8-bit sequential and progressive Huffman scans, including interleaved scans, restart markers, component sampling, greyscale, RGB, YCbCr, CMYK and Adobe YCCK. It reconstructs the coefficient planes, applies the inverse DCT, interpolates subsampled colour channels and honours all eight EXIF orientations.
 
-- For the prebuilt amd64 package, run `sudo dpkg --install ./infiltrator-image-jpeg_0.0.2_amd64.deb`.
-- For a local CPU build, run `bash ./image-jpeg-0.0.2-native-installer.run`. It fetches the exact public source commit, builds and tests the module, then installs a native package with the version suffix `+native1`. If build tools are missing, the installer requests them through APT.
-- To build without installing or changing system packages, add `--build-only --output ./packages` to the native installer command. The build needs Git, GNU Make, GCC, G++, binutils, coreutils and dpkg.
+The decoder does not implement lossless, arithmetic-coded or higher precision JPEG. It does not apply ICC colour profiles. CMYK conversion uses the file's component values and Adobe marker.
 
-Use `make release` from a clean, committed amd64 checkout to generate both files in `dist/`. Run `make check-package` to test the native download and both packages in a temporary installation root. Real JPEG file support remains pending.
+The provider probes the file contents and supplies the required open, render and close operations. Output uses straight-alpha `0xAARRGGBB` pixels. Up to eight readers can be open at once. Inputs are limited to 128 MB and 67,108,864 pixels, with additional bounds on temporary storage.
 
-## Format work
+## Packaging and verification
 
-Read JPEG markers and apply image orientation before rendering a picture. Keep the sample identity until real files, invalid inputs and resource limits have been tested. Run `make clean` to remove the temporary build outputs.
+The package `infiltrator-image-jpeg` upgrades the existing module in place at `/System/Resources/DataTypes/Images/sample-image-jpeg.so`. The filename and provider ID remain stable for compatibility with InfiltratorOS 1.0.178. The display name is now JPEG.
 
-The [published ABI](https://github.com/Infiltrator-Projects/Libraries/blob/6c8afb0a16d3aa74ee05d486f06afc63dd8b8ecf/docs/Provider-ABIs-v1.md) and headers come from Libraries 1.19.99. `make check` verifies the bundled headers against `CONTRACT.sha256` and audits the module's imports and exports.
+- `make check` builds the module and its C test host. It checks the pinned ABI headers, the single public entry point, zero imports, absence of linked libraries, valid pixels, cancellation, truncation and resource bounds.
+- `make release` builds a portable amd64 Debian package and a native installer from a clean committed checkout. The native installer fetches the pinned commit and compiles it for the local CPU.
+- `make check-package` tests both packages, upgrade and removal using a temporary package database. Building requires a C11 and C++20 toolchain, Make, binutils, coreutils, Git, Bash and dpkg. No codec development packages are required.
+
+The checks cover a progressive landscape and a baseline image with EXIF rotation and restart markers. The released viewer also displays a checksum-pinned [photograph](https://github.com/matplotlib/matplotlib/blob/v3.10.0/lib/matplotlib/mpl-data/sample_data/grace_hopper.jpg). Only the photo is used from that repository, as CI input. GitHub Actions installs both builds on a disposable host and checks the displayed colours in the actual Image Viewer window. The GUI test tools are only used by CI. Screenshots are retained in the workflow's `viewer-windows` artifact.
 
 Licensed under [GPL-3.0-or-later](LICENSE).
