@@ -97,6 +97,10 @@ static int picture(const InfiltratrImageProviderV1 *api)
     source.size_bytes = in.length;
     CHECK(!api->open(&source,&reader,&info) && reader);
     CHECK(info.size.width==32 && info.size.height==64);
+    InfiltratrFileTagV1 tag;
+    CHECK(api->tag && !api->tag(reader,0,&tag));
+    CHECK(!strcmp(tag.key,"EXIF orientation") && !strcmp(tag.value,"6"));
+    CHECK(api->tag(reader,100,&tag)==INFILTRATR_FILE_END);
     out.width=32; out.height=64; out.pixel_count=2048;
     CHECK(!api->render(reader,&out));
     CHECK(near(pixels[10*32+10],0xffec2d18));

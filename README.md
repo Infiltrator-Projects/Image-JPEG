@@ -11,15 +11,17 @@ Install either [release package](https://github.com/Infiltrator-Projects/Image-J
 /Programs/image-viewer tests/coast.jpg
 ```
 
-The viewer's sample buttons still send the original two-pixel records. Use **Open** or a file argument to test a full image.
-
 ## Decoding
 
-The decoder reads 8-bit sequential and progressive Huffman scans, including interleaved scans, restart markers, component sampling, greyscale, RGB, YCbCr, CMYK and Adobe YCCK. It reconstructs the coefficient planes, applies the inverse DCT, interpolates subsampled colour channels and honours all eight EXIF orientations.
+The decoder reads 8-bit sequential and progressive Huffman scans, including interleaved scans, restart markers, component sampling, greyscale, RGB, YCbCr, CMYK and Adobe YCCK. It reconstructs the coefficient planes, applies the inverse DCT, interpolates subsampled colour channels and honours all eight EXIF orientations. The tag reader exposes available camera, lens, exposure, date, artist and copyright fields.
 
 The decoder does not implement lossless, arithmetic-coded or higher precision JPEG. It does not apply ICC colour profiles. CMYK conversion uses the file's component values and Adobe marker.
 
 The provider probes the file contents and supplies the required open, render and close operations. Output uses straight-alpha `0xAARRGGBB` pixels. Up to eight readers can be open at once. Inputs are limited to 128 MB and 67,108,864 pixels, with additional bounds on temporary storage.
+
+## Saving
+
+Writes baseline 8-bit 4:4:4 JPEG with a forward DCT, quantisation and Huffman coding. Transparent pixels are composited on white. Re-encoding is lossy. The existing Image v1 `write` function accepts straight ARGB pixels and a caller-owned sink. A new encoding contains pixels only. File metadata is not copied. A caller must discard partial output on error or cancellation. Run `make check` to exercise encoding and readback.
 
 ## Packaging and verification
 

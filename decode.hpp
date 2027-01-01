@@ -180,6 +180,7 @@ struct JPEG {
                 if (n!=2) return BAD;
                 restart = word(p);
             } else if (marker==0xe1) {
+                im.camera.extract(p,n);
                 const int direction = orientation(p,n);
                 if (direction) orient = direction;
             } else if (marker==0xee && n>=12 && p[0]=='A' && p[1]=='d' && p[2]=='o' && p[3]=='b' && p[4]=='e') {

@@ -113,6 +113,15 @@ int32_t render(void *handle, InfiltratrSurface *surface) {
     }
     return OK;
 }
+int32_t read_tag(void *handle, uint32_t index, InfiltratrFileTagV1 *out) {
+    if (!handle || !out) return INVALID;
+    auto &tags=static_cast<Reader *>(handle)->image.camera;
+    if (index>=tags.used) return INFILTRATR_FILE_END;
+    *out={tags.fields[index].key,tags.fields[index].value};
+    return OK;
+}
+#include "encode.hpp"
+
 constexpr InfiltratrImageProviderV1 make_table() {
     InfiltratrImageProviderV1 api{};
     api.struct_size = sizeof api;
@@ -123,7 +132,10 @@ constexpr InfiltratrImageProviderV1 make_table() {
     api.probe = probe;
     api.open = open_reader;
     api.render = render;
+    api.thumbnail = render;
     api.close = close_reader;
+    api.write = encode;
+    api.tag = read_tag;
     return api;
 }
 constexpr auto table = make_table();

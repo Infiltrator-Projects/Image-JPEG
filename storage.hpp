@@ -67,7 +67,9 @@ template<class T> constexpr T bigger(T a, T b) { return a > b ? a : b; }
 constexpr u32 argb(u32 a, u32 r, u32 g, u32 b) {
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
+#include "properties.hpp"
 struct Picture {
+    CameraTags camera;
     u32 w, h, depth, alpha;
     u32 *pixels;
     const u8 *vector;
