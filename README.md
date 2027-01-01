@@ -25,7 +25,7 @@ Writes baseline 8-bit 4:4:4 JPEG with a forward DCT, quantisation and Huffman co
 
 ## Packaging and verification
 
-The portable and native installers put `image-jpeg.so` in `/System/Resources/DataTypes/Images`. Upgrading `infiltrator-image-jpeg` replaces the previous module. The provider ID is `image-jpeg`.
+The portable and native installers put `image-jpeg.so` in `/System/Resources/DataTypes/Images`. The Debian package and provider ID are both `image-jpeg`.
 
 - `make check` builds the module and its C test host. It checks the pinned ABI headers, the single public entry point, zero imports, absence of linked libraries, valid pixels, cancellation, truncation and resource bounds.
 - `make release` builds a portable amd64 Debian package and a native installer from a clean committed checkout. The native installer fetches the pinned commit and compiles it for the local CPU.
