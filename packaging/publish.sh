@@ -31,7 +31,7 @@ if gh release view "$tag" --json isDraft > /dev/null 2>&1; then
 else
     gh release create "$tag" "dist/$run" "dist/$deb" --target "$GITHUB_SHA" --draft \
         --title "Image-JPEG $version" \
-        --notes 'The Debian package is image-jpeg. Both installers place image-jpeg.so in the existing folder. The native installer reports missing build tools without installing other packages. Both package profiles are checked independently of Image Viewer and the desktop libraries.'
+        --notes 'The Debian package is image-jpeg. Both installers install /System/Libraries/Images/JPEG.so. The native installer reports missing build tools without installing other packages. Both package profiles are checked independently of Image Viewer and the desktop libraries.'
 fi
 verify draft
 gh release edit "$tag" --draft=false --latest
