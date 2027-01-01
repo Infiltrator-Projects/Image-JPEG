@@ -6,7 +6,7 @@ export LC_ALL=C
 cd "$(dirname "$0")/.."
 readonly pkg=infiltrator-image-jpeg version=$(<VERSION)
 readonly directory='/System/Resources/DataTypes/Images'
-readonly target="$directory/sample-image-jpeg.so"
+readonly target="$directory/image-jpeg.so"
 portable="dist/${pkg}_${version}_amd64.deb"
 run="dist/image-jpeg-$version-native-installer.run"
 work=$(mktemp -d)
